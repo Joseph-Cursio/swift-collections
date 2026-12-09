@@ -76,6 +76,11 @@ extension _HTable {
       if let bitmap = unsafe table._bitmap {
         unsafe self._words = .init(bitmap)
         self._endBucket = table.endBucket
+        guard _bucket.word < table.wordCount else {
+          self._nextBits = .empty
+          self._nextBitCount = 0
+          return
+        }
         self._nextBits = unsafe bitmap[_bucket.word].shiftedDown(by: _bucket.bit)
         if table.endBucket._offset < Word.capacity {
           self._nextBitCount = UInt8(table.endBucket.bit &- _bucket.bit)
